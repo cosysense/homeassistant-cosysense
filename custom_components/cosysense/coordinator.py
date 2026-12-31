@@ -145,3 +145,6 @@ class CosysenseCoordinator(DataUpdateCoordinator[SiteData]):
         if equipment is None:
             return None
         return {p["point_uuid"] for e in equipment for p in e.get("points", [])}
+
+
+type CosysenseConfigEntry = ConfigEntry[CosysenseCoordinator]

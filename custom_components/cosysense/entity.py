@@ -62,6 +62,17 @@ def site_device(coordinator: CosysenseCoordinator) -> DeviceInfo:
     )
 
 
+def is_current(coordinator: CosysenseCoordinator, reading: dict[str, Any] | None) -> bool:
+    """Whether a reading has a value that is not older than the entry's limit."""
+    if not reading or reading.get("value") is None:
+        return False
+    updated = dt_util.parse_datetime(reading.get("updated_at") or "")
+    if updated is None:
+        return False
+    hours = coordinator.config_entry.options.get(CONF_STALE_HOURS, DEFAULT_STALE_HOURS)
+    return dt_util.utcnow() - updated <= timedelta(hours=hours) + SERVER_KEEPALIVE
+
+
 class CosysensePointEntity(CoordinatorEntity[CosysenseCoordinator]):
     """A Brick point of one equipment."""
 
@@ -83,14 +94,7 @@ class CosysensePointEntity(CoordinatorEntity[CosysenseCoordinator]):
     def available(self) -> bool:
         if not super().available:
             return False
-        reading = self.reading
-        if not reading or reading.get("value") is None:
-            return False
-        updated = dt_util.parse_datetime(reading.get("updated_at") or "")
-        if updated is None:
-            return False
-        hours = self.coordinator.config_entry.options.get(CONF_STALE_HOURS, DEFAULT_STALE_HOURS)
-        return dt_util.utcnow() - updated <= timedelta(hours=hours) + SERVER_KEEPALIVE
+        return is_current(self.coordinator, self.reading)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:

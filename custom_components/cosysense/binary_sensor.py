@@ -7,9 +7,8 @@ from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import CosysenseConfigEntry
 from .const import BINARY_KINDS
-from .coordinator import CosysenseCoordinator
+from .coordinator import CosysenseConfigEntry, CosysenseCoordinator
 from .entity import CosysensePointEntity, entity_names, humanize
 
 _TRUE = {"1", "true", "on", "open", "occupied", "yes", "leak"}

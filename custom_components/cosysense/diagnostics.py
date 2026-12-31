@@ -6,8 +6,8 @@ from typing import Any
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
-from . import CosysenseConfigEntry
 from .const import CONF_CLIENT_ID, CONF_REFRESH_TOKEN
+from .coordinator import CosysenseConfigEntry
 
 TO_REDACT = {CONF_CLIENT_ID, CONF_REFRESH_TOKEN, "IdToken", "RefreshToken", "Authorization"}
 

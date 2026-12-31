@@ -1,13 +1,14 @@
 {
   "domain": "cosysense",
   "name": "Cosysense",
+  "after_dependencies": ["frontend"],
   "codeowners": ["@sh969"],
   "config_flow": true,
-  "dependencies": [],
+  "dependencies": ["http", "websocket_api"],
   "documentation": "https://github.com/cosysense/homeassistant-cosysense",
   "integration_type": "hub",
   "iot_class": "cloud_push",
   "issue_tracker": "https://github.com/cosysense/homeassistant-cosysense/issues",
   "requirements": ["paho-mqtt>=2.0.0"],
-  "version": "0.3.0"
+  "version": "0.4.0"
 }

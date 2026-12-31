@@ -12,7 +12,6 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import CosysenseConfigEntry
 from .const import (
     ENERGY_CLASSES,
     GAS_LITRES,
@@ -22,7 +21,7 @@ from .const import (
     UNITS,
     SensorKind,
 )
-from .coordinator import CosysenseCoordinator
+from .coordinator import CosysenseConfigEntry, CosysenseCoordinator
 from .entity import CosysensePointEntity, entity_names, humanize
 
 

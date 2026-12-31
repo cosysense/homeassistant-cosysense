@@ -8,6 +8,7 @@ fails at the next poll. Tokens are never logged.
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from typing import Any
 
 import aiohttp
@@ -23,6 +24,16 @@ class CosysenseError(Exception):
 
 class CosysenseAuthError(CosysenseError):
     """The credentials were rejected, or the site is no longer granted."""
+
+
+@dataclass(frozen=True)
+class Answer:
+    """One file as Cosysense answered it."""
+
+    status: int
+    body: bytes
+    content_type: str
+    etag: str | None
 
 
 class CosysenseApi:
@@ -122,3 +133,35 @@ class CosysenseApi:
     async def readings(self, site_uuid: str) -> dict[str, Any]:
         """Latest value per point of one site."""
         return await self._get(f"/api/sites/{site_uuid}/readings")
+
+    async def buildings(self, site_uuid: str) -> list[dict[str, str]]:
+        """Buildings of one site, as {building_uuid, name}."""
+        meta = await self._get("/api/dashboard/meta")
+        names = {
+            f["buildingUUID"]: f.get("buildingName") or f["buildingUUID"]
+            for s in meta.get("sites", []) if s.get("siteUUID") == site_uuid
+            for f in s.get("floors", []) if f.get("buildingUUID")
+        }
+        return [{"building_uuid": uuid, "name": name} for uuid, name in names.items()]
+
+    async def _fetch(self, url: str, headers: dict[str, str]) -> Answer:
+        try:
+            async with self._session.get(url, headers=headers, timeout=TIMEOUT) as resp:
+                return Answer(resp.status, await resp.read(), resp.content_type, resp.headers.get("ETag"))
+        except (aiohttp.ClientError, TimeoutError) as err:
+            raise CosysenseError(f"could not reach Cosysense: {type(err).__name__}") from None
+
+    async def drawing(self, path: str, etag: str | None = None) -> Answer:
+        """A building's drawing, or 304 when `etag` is still the current one."""
+        for _ in range(2):
+            if self._id_token is None:
+                await self.refresh()
+            answer = await self._fetch(f"{self._base_url}{path}", {
+                "Authorization": f"Bearer {self._id_token}",
+                "User-Agent": self._user_agent,
+                **({"If-None-Match": etag} if etag else {}),
+            })
+            if answer.status != 401:
+                break
+            self._id_token = None  # it ends after an hour, and the poll may be that far apart
+        return answer

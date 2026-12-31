@@ -1,11 +1,12 @@
 """Cosysense: bring a building's sensors and meters into Home Assistant."""
 from __future__ import annotations
 
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
 from .api import CosysenseApi
@@ -17,13 +18,13 @@ from .const import (
     DEFAULT_REGION,
     DOMAIN,
 )
-from .coordinator import CosysenseCoordinator
+from .coordinator import CosysenseConfigEntry, CosysenseCoordinator
 from .entity import site_device
 from .push import CosysensePush
+from .view_3d import async_setup_3d
 
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
-
-type CosysenseConfigEntry = ConfigEntry[CosysenseCoordinator]
 
 
 def build_api(hass: HomeAssistant, data: dict, version: str = "0") -> CosysenseApi:
@@ -35,6 +36,11 @@ def build_api(hass: HomeAssistant, data: dict, version: str = "0") -> CosysenseA
         region=data.get(CONF_REGION, DEFAULT_REGION),
         user_agent=f"HomeAssistant-Cosysense/{version}",
     )
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    await async_setup_3d(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: CosysenseConfigEntry) -> bool:

@@ -3,12 +3,33 @@
     {
       "siteUUID": "00000000-0000-4000-8000-000000000001",
       "name": "Demo Office",
-      "floors": []
+      "floors": [
+        {
+          "floorUUID": "00000000-0000-4000-8000-000000000020",
+          "name": "Ground",
+          "buildingUUID": "00000000-0000-4000-8000-000000000010",
+          "buildingName": "Main Building"
+        },
+        {
+          "floorUUID": "00000000-0000-4000-8000-000000000021",
+          "name": "First",
+          "buildingUUID": "00000000-0000-4000-8000-000000000010",
+          "buildingName": "Main Building"
+        }
+      ],
+      "organizationUUID": "00000000-0000-4000-8000-000000000003",
+      "isWarehouseUtilitiesEnabled": false,
+      "isWarehouseUtilitiesPreviewAllowed": false,
+      "buildingsForUtilitiesNavigation": []
     },
     {
       "siteUUID": "00000000-0000-4000-8000-000000000002",
       "name": "Demo Warehouse",
-      "floors": []
+      "floors": [],
+      "organizationUUID": "00000000-0000-4000-8000-000000000003",
+      "isWarehouseUtilitiesEnabled": false,
+      "isWarehouseUtilitiesPreviewAllowed": false,
+      "buildingsForUtilitiesNavigation": []
     }
   ],
   "portfolios": [],

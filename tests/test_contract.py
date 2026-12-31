@@ -1,8 +1,7 @@
 """The fixtures match the customer API document the backend publishes.
 
-openapi_subset.json is copied from the monorepo's customer.json by
-tools/homeassistant-publish/sync_contract.py; CI fails when it drifts. So a
-backend change to these routes fails here until the fixtures (and the
+openapi_subset.json is the part of the Cosysense customer API this integration
+calls. A change to these routes fails here until the fixtures (and the
 integration) are updated with it.
 """
 from __future__ import annotations
@@ -26,6 +25,7 @@ def _validator(path: str) -> Draft202012Validator:
     ("/api/dashboard/meta", "meta"),
     ("/api/sites/{site_uuid}/sensors", "sensors"),
     ("/api/sites/{site_uuid}/readings", "readings"),
+    ("/api/v1/sites/{site_uuid}/buildings/{building_uuid}/shape", "shape"),
 ])
 def test_fixture_matches_the_published_schema(path, fixture):
     errors = sorted(_validator(path).iter_errors(load(fixture)), key=str)
@@ -40,6 +40,9 @@ def test_fixtures_use_every_field_the_integration_reads():
     for field in ("equipment_uuid", "name", "entity_class", "template", "dev_eui", "space_name",
                   "level_name", "building_name", "points"):
         assert field in equipment, f"SiteEquipment lost {field}; the integration reads it"
+    floor = SUBSET["components"]["schemas"]["MetaFloor"]["properties"]
+    for field in ("buildingUUID", "buildingName"):
+        assert field in floor, f"MetaFloor lost {field}; the integration reads it"
     reading = SUBSET["components"]["schemas"]["SiteReading"]["properties"]
     for field in ("point_uuid", "value", "updated_at"):
         assert field in reading

@@ -1,0 +1,206 @@
+{
+  "type": "FeatureCollection",
+  "contract_version": "0.1",
+  "building": {
+    "id": "00000000-0000-4000-8000-000000000010",
+    "name": "Main Building"
+  },
+  "coordinates": "Local metres, x to the right of the plan and y up the page. Not longitude and latitude.",
+  "scale_estimated": false,
+  "levels_not_shown": [
+    {
+      "id": "00000000-0000-4000-8000-000000000021",
+      "name": "First",
+      "reason": "nothing_drawn"
+    }
+  ],
+  "features": [
+    {
+      "type": "Feature",
+      "id": "00000000-0000-4000-8000-000000000020",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              10,
+              6
+            ],
+            [
+              0,
+              6
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "level",
+        "name": "Ground",
+        "elevation": 0,
+        "elevation_estimated": false,
+        "outline_estimated": false,
+        "open_deck": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              10,
+              0.3
+            ],
+            [
+              0,
+              0.3
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "fixture",
+        "category": "wall",
+        "level_id": "00000000-0000-4000-8000-000000000020",
+        "height": 2.7,
+        "height_estimated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "00000000-0000-4000-8000-000000000500",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              0.3,
+              0.3
+            ],
+            [
+              5,
+              0.3
+            ],
+            [
+              5,
+              5.7
+            ],
+            [
+              0.3,
+              5.7
+            ],
+            [
+              0.3,
+              0.3
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "unit",
+        "name": "Meeting Room",
+        "entity_class": "Room",
+        "level_id": "00000000-0000-4000-8000-000000000020"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "00000000-0000-4000-8000-000000000030",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            5,
+            2
+          ],
+          [
+            5,
+            2.9
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "opening",
+        "category": "door",
+        "level_id": "00000000-0000-4000-8000-000000000020",
+        "width": 0.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "00000000-0000-4000-8000-000000000100",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              2,
+              2
+            ],
+            [
+              2.1,
+              2
+            ],
+            [
+              2.1,
+              2.1
+            ],
+            [
+              2,
+              2.1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "fixture",
+        "category": "equipment",
+        "name": "elsys-ers2-co2 (0A01)",
+        "entity_class": "Sensor_Equipment",
+        "level_id": "00000000-0000-4000-8000-000000000020",
+        "position": [
+          2.05,
+          2.05
+        ],
+        "size": [
+          0.1,
+          0.1,
+          0.1
+        ],
+        "size_estimated": true,
+        "height": 1.5,
+        "height_estimated": true,
+        "direction": null
+      }
+    }
+  ]
+}

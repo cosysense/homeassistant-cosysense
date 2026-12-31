@@ -1,6 +1,58 @@
 {
   "components": {
     "schemas": {
+      "BuildingShape": {
+        "description": "A GeoJSON FeatureCollection. Ignore fields you do not know: more may be added.",
+        "properties": {
+          "building": {
+            "$ref": "#/components/schemas/ShapeBuilding"
+          },
+          "contract_version": {
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "coordinates": {
+            "description": "Says in words that the coordinates are local metres, not longitude and latitude.",
+            "title": "Coordinates",
+            "type": "string"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/ShapeFeature"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "levels_not_shown": {
+            "items": {
+              "$ref": "#/components/schemas/LevelNotShown"
+            },
+            "title": "Levels Not Shown",
+            "type": "array"
+          },
+          "scale_estimated": {
+            "description": "True when no floor has a scale: proportions hold, the size is a guess.",
+            "title": "Scale Estimated",
+            "type": "boolean"
+          },
+          "type": {
+            "const": "FeatureCollection",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "contract_version",
+          "building",
+          "coordinates",
+          "scale_estimated",
+          "levels_not_shown",
+          "features"
+        ],
+        "title": "BuildingShape",
+        "type": "object"
+      },
       "DashboardMeta": {
         "additionalProperties": true,
         "description": "Every site the caller's grants reach, each with its floors.",
@@ -43,6 +95,137 @@
         "title": "DashboardMeta",
         "type": "object"
       },
+      "DoorProperties": {
+        "properties": {
+          "category": {
+            "const": "door",
+            "title": "Category",
+            "type": "string"
+          },
+          "feature_type": {
+            "const": "opening",
+            "title": "Feature Type",
+            "type": "string"
+          },
+          "level_id": {
+            "title": "Level Id",
+            "type": "string"
+          },
+          "width": {
+            "title": "Width",
+            "type": "number"
+          }
+        },
+        "required": [
+          "feature_type",
+          "category",
+          "level_id",
+          "width"
+        ],
+        "title": "DoorProperties",
+        "type": "object"
+      },
+      "EquipmentProperties": {
+        "properties": {
+          "category": {
+            "const": "equipment",
+            "title": "Category",
+            "type": "string"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the front faces, degrees clockwise from the top of the plan; null when not known.",
+            "title": "Direction"
+          },
+          "entity_class": {
+            "description": "Brick class.",
+            "title": "Entity Class",
+            "type": "string"
+          },
+          "feature_type": {
+            "const": "fixture",
+            "title": "Feature Type",
+            "type": "string"
+          },
+          "height": {
+            "description": "The item's middle above its floor.",
+            "title": "Height",
+            "type": "number"
+          },
+          "height_estimated": {
+            "title": "Height Estimated",
+            "type": "boolean"
+          },
+          "level_id": {
+            "title": "Level Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "position": {
+            "description": "The middle of the item on the plan.",
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Position",
+            "type": "array"
+          },
+          "size": {
+            "description": "Width, height, depth in metres.",
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Size",
+            "type": "array"
+          },
+          "size_estimated": {
+            "description": "True when the size is the usual one for the class.",
+            "title": "Size Estimated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "feature_type",
+          "category",
+          "name",
+          "entity_class",
+          "level_id",
+          "position",
+          "size",
+          "size_estimated",
+          "height",
+          "height_estimated",
+          "direction"
+        ],
+        "title": "EquipmentProperties",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -54,6 +237,76 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "LevelNotShown": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "description": "nothing_drawn, or not_aligned: drawn, but not lined up with the other floors.",
+            "enum": [
+              "nothing_drawn",
+              "not_aligned"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "reason"
+        ],
+        "title": "LevelNotShown",
+        "type": "object"
+      },
+      "LevelProperties": {
+        "properties": {
+          "elevation": {
+            "description": "Metres above the building's reference floor; a basement is below zero.",
+            "title": "Elevation",
+            "type": "number"
+          },
+          "elevation_estimated": {
+            "description": "True when stacked on the floors below, not measured.",
+            "title": "Elevation Estimated",
+            "type": "boolean"
+          },
+          "feature_type": {
+            "const": "level",
+            "title": "Feature Type",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "open_deck": {
+            "description": "True for a roof.",
+            "title": "Open Deck",
+            "type": "boolean"
+          },
+          "outline_estimated": {
+            "title": "Outline Estimated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "feature_type",
+          "name",
+          "elevation",
+          "elevation_estimated",
+          "outline_estimated",
+          "open_deck"
+        ],
+        "title": "LevelProperties",
         "type": "object"
       },
       "MetaFloor": {
@@ -199,6 +452,14 @@
             "title": "Buildingautopilot",
             "type": "object"
           },
+          "buildingsForUtilitiesNavigation": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/UtilityNavigationBuilding"
+            },
+            "title": "Buildingsforutilitiesnavigation",
+            "type": "array"
+          },
           "buildingsWithUtilities": {
             "default": [],
             "items": {
@@ -214,6 +475,50 @@
             },
             "title": "Floors",
             "type": "array"
+          },
+          "isWarehouseFloorplansEnabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iswarehousefloorplansenabled"
+          },
+          "isWarehouseFloorplansPreviewAllowed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iswarehousefloorplanspreviewallowed"
+          },
+          "isWarehouseUtilitiesEnabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iswarehouseutilitiesenabled"
+          },
+          "isWarehouseUtilitiesPreviewAllowed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iswarehouseutilitiespreviewallowed"
           },
           "name": {
             "anyOf": [
@@ -290,6 +595,183 @@
           "siteUUID"
         ],
         "title": "MetaSite",
+        "type": "object"
+      },
+      "RoomProperties": {
+        "properties": {
+          "entity_class": {
+            "description": "Brick or REC class.",
+            "title": "Entity Class",
+            "type": "string"
+          },
+          "feature_type": {
+            "const": "unit",
+            "title": "Feature Type",
+            "type": "string"
+          },
+          "level_id": {
+            "title": "Level Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "entity_class",
+          "level_id",
+          "feature_type"
+        ],
+        "title": "RoomProperties",
+        "type": "object"
+      },
+      "ShapeBuilding": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "ShapeBuilding",
+        "type": "object"
+      },
+      "ShapeFeature": {
+        "properties": {
+          "geometry": {
+            "discriminator": {
+              "mapping": {
+                "LineString": "#/components/schemas/ShapeLine",
+                "Polygon": "#/components/schemas/ShapePolygon"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ShapePolygon"
+              },
+              {
+                "$ref": "#/components/schemas/ShapeLine"
+              }
+            ],
+            "title": "Geometry"
+          },
+          "id": {
+            "description": "Studio id, the same as in the sensors route. Walls have none.",
+            "title": "Id",
+            "type": "string"
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LevelProperties"
+              },
+              {
+                "$ref": "#/components/schemas/RoomProperties"
+              },
+              {
+                "$ref": "#/components/schemas/ZoneProperties"
+              },
+              {
+                "$ref": "#/components/schemas/DoorProperties"
+              },
+              {
+                "$ref": "#/components/schemas/WallProperties"
+              },
+              {
+                "$ref": "#/components/schemas/EquipmentProperties"
+              }
+            ],
+            "title": "Properties"
+          },
+          "type": {
+            "const": "Feature",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "geometry",
+          "properties"
+        ],
+        "title": "ShapeFeature",
+        "type": "object"
+      },
+      "ShapeLine": {
+        "properties": {
+          "coordinates": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Coordinates",
+            "type": "array"
+          },
+          "type": {
+            "const": "LineString",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "ShapeLine",
+        "type": "object"
+      },
+      "ShapePolygon": {
+        "properties": {
+          "coordinates": {
+            "items": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Coordinates",
+            "type": "array"
+          },
+          "type": {
+            "const": "Polygon",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "ShapePolygon",
         "type": "object"
       },
       "SiteEquipment": {
@@ -584,6 +1066,31 @@
         "title": "SiteSensors",
         "type": "object"
       },
+      "UtilityNavigationBuilding": {
+        "additionalProperties": true,
+        "properties": {
+          "buildingUUID": {
+            "title": "Buildinguuid",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "buildingUUID"
+        ],
+        "title": "UtilityNavigationBuilding",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -622,6 +1129,71 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "WallProperties": {
+        "properties": {
+          "category": {
+            "const": "wall",
+            "title": "Category",
+            "type": "string"
+          },
+          "feature_type": {
+            "const": "fixture",
+            "title": "Feature Type",
+            "type": "string"
+          },
+          "height": {
+            "title": "Height",
+            "type": "number"
+          },
+          "height_estimated": {
+            "title": "Height Estimated",
+            "type": "boolean"
+          },
+          "level_id": {
+            "title": "Level Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feature_type",
+          "category",
+          "level_id",
+          "height",
+          "height_estimated"
+        ],
+        "title": "WallProperties",
+        "type": "object"
+      },
+      "ZoneProperties": {
+        "properties": {
+          "entity_class": {
+            "description": "Brick or REC class.",
+            "title": "Entity Class",
+            "type": "string"
+          },
+          "feature_type": {
+            "const": "zone",
+            "title": "Feature Type",
+            "type": "string"
+          },
+          "level_id": {
+            "title": "Level Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "entity_class",
+          "level_id",
+          "feature_type"
+        ],
+        "title": "ZoneProperties",
         "type": "object"
       }
     }
@@ -734,6 +1306,117 @@
           }
         },
         "summary": "Sensors and meters of a site, with their points",
+        "tags": [
+          "customer"
+        ]
+      }
+    },
+    "/api/v1/sites/{site_uuid}/buildings/{building_uuid}/shape": {
+      "get": {
+        "description": "Coordinates are local metres, not longitude and latitude. Send the ETag back in If-None-Match: 304 means nothing changed.\n\nA building nobody has drawn answers with its floors under `levels_not_shown`. 404 for one the caller may not see.",
+        "operationId": "customer_building_shape",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_uuid",
+            "required": true,
+            "schema": {
+              "title": "Site Uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "building_uuid",
+            "required": true,
+            "schema": {
+              "title": "Building Uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildingShape"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "304": {
+            "description": "Unchanged since the ETag sent in If-None-Match."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "A building's floors, walls, rooms, doors and equipment as GeoJSON",
+        "tags": [
+          "customer"
+        ]
+      }
+    },
+    "/api/v1/sites/{site_uuid}/buildings/{building_uuid}/shape.glb": {
+      "get": {
+        "description": "Metres, Y up. Every floor, room, item and kind of part is a node that says in `extras` what it is; a room and an item carry their id and class.\n\n`detail` on the first node is `full`, with the outside, furniture and colours, or `plain` for a building without a 3D model\nor whose full drawing is still being made. A change in Studio is in the full drawing a few minutes later. Same access and ETag as the GeoJSON.",
+        "operationId": "customer_building_shape_glb",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_uuid",
+            "required": true,
+            "schema": {
+              "title": "Site Uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "building_uuid",
+            "required": true,
+            "schema": {
+              "title": "Building Uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "model/gltf-binary": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "304": {
+            "description": "Unchanged since the ETag sent in If-None-Match."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "The same building in 3D as binary glTF 2.0",
         "tags": [
           "customer"
         ]
